@@ -36,9 +36,9 @@ This event receive emplimentation of HTTP from the JS and return to the JS a dat
 We emulate a Ajax request to the *PHP using the WebSocket. The *PHP will see conventional a Ajax request.
 
 ```erlang
-event(#http{url = _Url, method = _Method, body = _Body} = Http)
-{Ret, Status, Headers} = sgi_n2o_fcgi_handler:send(Http),
-wf:wire("http.back('"++wf:to_list(js_escape(Ret))++"', "++wf:to_list(Status)++", "++wf:to_list(jsone:encode(Headers))++")");
+event(#http{url = _Url, method = _Method, body = _Body} = Http) ->
+    {Ret, Status, Headers} = sgi_n2o_fcgi_handler:send(Http),
+    wf:wire("http.back('"++wf:to_list(js_escape(Ret))++"', "++wf:to_list(Status)++", "++wf:to_list(jsone:encode(Headers))++")");
 ```
 _See examples for more details._
 
