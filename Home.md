@@ -10,5 +10,8 @@ Welcome to the sgi wiki!
 ### Configuration
 - [Configuration](https://github.com/AstRonin/sgi/wiki/Configuration)
 
+### Advanced usage
+- [Connection part](https://github.com/AstRonin/sgi/wiki/Connection-part)
+
 ### Tutorials
 - [Run PHP site](https://github.com/AstRonin/sgi/wiki/Run-PHP-site-(or-in-other-languages)-using-Server-written-in-erlang.)
