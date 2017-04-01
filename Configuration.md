@@ -6,30 +6,61 @@
 ```erlang
 {sgi, [
     {servers, [
-        [{name, default}, {address, localhost}, {port, 9000}, {timeout, 60000}, {weight, 2}, {start_connections, 10}, {max_connections, 1000}, {max_fails, 5}, {failed_timeout, 60}], % failed_timeout in seconds
-        [{name, aaa},    {address, localhost}, {port, 9001}, {timeout, 60000}, {weight, 5}, {start_connections, 2}, {max_connections, 4}, {max_fails, 5}, {failed_timeout, 60}]
+        #{name => default,
+            address => localhost,
+            port => 9000, %% default port to FastCGI
+            timeout => 60000,
+            weight => 2,
+            start_connections => 2,
+            max_connections => 10, %% run N processes with 1 connection on each process. Count cannot be bigger then children of fcgi processes
+            max_fails => 5,
+            failed_timeout => 60}, % failed_timeout in seconds
+        #{name => aaa,
+            address => localhost,
+            port => 9001,
+            timeout => 60000,
+            weight => 5,
+            start_connections => 2,
+            max_connections => 4,
+            max_fails => 5,
+            failed_timeout => 60}
     ]},
-        % max_connections - run N processes with 1 connection on each process. Count cannot be bigger then children of fcgi processes
+
+%%         {proxy, #{type => socks5, %% Settings of proxy
+%%             address => localhost,
+%%             port => 9050,
+%%             timeout => 60000,
+%%             username => <<"username">>,
+%%             password => <<"password">>
+%%         }},
+
+
+%%        {cluster, #{
+%%            nodes => ['node2@127.0.0.1'],
+%%            syncr_interval => 60000,
+%%            response_timeout => 600000,
+%%            cpu_overload => 80, % max percent of loading when need call to cluster
+%%            mem_overload => 80 % max percent of loading when need call to cluster
+%%        }},
+
     {balancing_method, priority}, % priority | blurred, priority is default
-    %% {proxy, #{type => socks5, address => localhost, port => 9050, timeout => 60000, username => "username", password => <<"password">>}},
-    {response_timeout, 600000}, % 10 minutes
     {multiplexed, unknown}, % can be 1 | 0 | unknown
+    {response_timeout, 600000}, % 10 minutes
     {vhosts, [
-        [
-            {server_name, "phphost.com"}, % set your server name(domain), for local tests add line "127.0.0.1 phphost.com" into "/etc/hosts" (in Linux), "C:\Windows\System32\drivers\etc\hosts"(in Windows)
-            {aliase, "localhost"},
-            {root, "/home/roman/dev/sgi/samples/fcgi-scripts"}, % set you FULL path to your codes
-            {index, "index.php"}, % default index file
-            {rewrite, [{"*", "index.php"}]}
-        ],
-        [
-            {server_name, "yourhost2.com"}, % set your server name(domain)
-            {aliase, "localhost"},
-            {root, "/usr/local/www/yourhost2.com"}, % set you full path to your codes
-            {index, "index.php"} %% default index file
-        ]
+        #{server_name => "phphost.com", % set your server name(domain), for local tests add line "127.0.0.1 phphost.com" into "/etc/hosts" (in Linux), "C:\Windows\System32\drivers\etc\hosts"(in Windows)
+            alias => "localhost",
+            root => "/home/roman/dev/sgi/samples/cgi-scripts/php",
+            index => "index.php" %, %% default index file
+            %% rewrite very simple and support 2 cases: equal path and all("*"), you can remove it line if don't needed
+            %%rewrite => [{"*", "index.php"}]
+        },
+        #{server_name => "yourhost2.com",
+            alias => "localhost",
+            root => "/usr/local/www/yourhost2.com", %% set you full path to your codes
+            index => "index.php", %% default index file
+        }
     ]}
-    ]}
+]}
 ```
 
 - `servers` - Balancing settings
@@ -64,6 +95,16 @@
     - `timeout` - connection timeout (default - 60000)
     - `username` - set the param if need auth (binary)
     - `password` - set the param if need auth (binary)
+- `cluster` - Cluster settins
+    - `nodes` - the list of nodes in a cluster, support a long name
+    - `syncr_interval` - the interval between requests of one node to other available nodes
+    - `response_timeout` - the timeout to stop waiting for a response from another node
+    - `cpu_overload` - the max percent of loading CPU when need send a call to cluster (default - 80)
+    - `mem_overload` - the max percent of loading Memory when need send a call to cluster (default - 80)
+
+    Regular server does not know what he should to do when he does not cope with the overload. Using cluster SGI can to deligate a work with PHP (send request to FPM or other lang servers, waiting, recieve and process response) to the other instance of SGI.
+    Note: if several instances of SGI connect to the same FPM (or other lang server) you should regulate `max_connections` (setting of sgi servers) by self. And avoid situation when SGI cluster cannot connect to FPM because there have not avalable connections.
+
 - `vhosts` - part of fastcgi
     - `server_name` - the hostname or ip address
     - `aliase` - the alternate names for a host used when matching requests to name-virtual hosts
