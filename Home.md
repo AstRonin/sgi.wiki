@@ -14,4 +14,4 @@ Welcome to the sgi wiki!
 - [Connection part](https://github.com/AstRonin/sgi/wiki/Connection-part)
 
 ### Tutorials
-- [Run PHP site](https://github.com/AstRonin/sgi/wiki/Run-PHP-site-(or-in-other-languages)-using-Server-written-in-erlang.)
+- [Run any PHP site using erlang instead of apache or nginx](https://github.com/AstRonin/sgi/wiki/Run-PHP-site-(or-in-other-languages)-using-Server-written-in-erlang.)
