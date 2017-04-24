@@ -1,6 +1,6 @@
 # Using FastCGI protocol
 
-About it protocol you can read more in [wiki](https://en.wikipedia.org/wiki/FastCGI).
+About this protocol you can read more in [wiki](https://en.wikipedia.org/wiki/FastCGI).
 
 This protocol implement genserver which allows for independence from general app.
 
