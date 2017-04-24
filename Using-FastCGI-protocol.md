@@ -10,10 +10,9 @@ Start new fcgi process and start connection with fcgi server
 ```erlang
 {ok, Pid} = sgi_fcgi:start(1,1), % (FCGI_RESPONDER, FCGI_KEEP_CONN)
 ```
+We keep pid of process for avoiding copy of data using methods. After this function we keep also connection process.
 
 ### Send request or data
-
-We keep pid of process for avoiding copy of data using methods. After this function we keep also connection process.
 
 #### Easy and fast way to send request.
 It icludes list of CGI params and POST pody if exists.
