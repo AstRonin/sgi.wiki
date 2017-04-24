@@ -56,7 +56,7 @@ sgi_fcgi_return_end % end of the requet, we can retun the answer to a browser
 
 ### Last step
 
-Stop fcgi process with the release of resources. Connection process let go also.
+Stop fcgi process with the release of resources. Connection process let go also, of course, if you don't use [Multilexer](https://github.com/AstRonin/sgi/wiki/Connection-part#multiplexer), in that case connection leave after first step.
 ```erlang
 sgi_fcgi:stop(Pid),
 ```
